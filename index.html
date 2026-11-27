@@ -4,388 +4,514 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07574e">
 <title>GATE CS 2027 Tracker</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+:root{
+ --green:#07574e;
+ --mint:#e1f3ed;
+ --text:#10182c;
+ --muted:#64748b;
+ --border:#e2e8f0;
+ --bg:#f7f9fc;
 }
-
-:root {
-  --primary: #0f766e;
-  --dark: #103d43;
-  --bg: #f1f5f9;
-  --text: #172033;
-  --border: #e2e8f0;
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Inter,Arial,sans-serif;
 }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #63c7b3}
+header{
+ display:flex;
+ align-items:center;
+ gap:15px;
+ background:white;
+ padding:16px 24px;
+ border-bottom:1px solid var(--border);
+ position:sticky;
+ top:0;
+ z-index:20;
 }
-
-header {
-  background: var(--dark);
-  color: white;
-  padding: 24px;
+header h1{font-size:22px;margin:0}
+header small{color:var(--muted)}
+.icon-btn{
+ border:0;
+ background:transparent;
+ color:var(--green);
+ font-size:24px;
+ padding:6px;
 }
-
-header h1 {
-  margin: 0 0 8px;
+.spacer{flex:1}
+.container{
+ max-width:1500px;
+ margin:auto;
+ padding:20px;
 }
-
-header p {
-  margin: 0;
-  color: #c4e5e2;
+.goal{
+ background:var(--green);
+ color:white;
+ border-radius:14px;
+ text-align:center;
+ padding:16px;
+ margin-bottom:16px;
+ font-weight:600;
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  padding: 16px;
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+ margin-bottom:16px;
 }
-
-.stat, .card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
+.stat{
+ border-radius:16px;
+ padding:18px;
+ display:flex;
+ align-items:center;
+ gap:14px;
 }
-
-.stat small {
-  color: #64748b;
+.stat:nth-child(1){background:#e0f3e9}
+.stat:nth-child(2){background:#e3edfc}
+.stat:nth-child(3){background:#fff0e1}
+.stat:nth-child(4){background:#eee8fc}
+.stat-icon{font-size:28px}
+.stat small{font-size:13px}
+.stat h2{margin:6px 0 0;font-size:28px}
+.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:16px;
+ padding:18px;
+ margin-bottom:16px;
+ box-shadow:0 2px 5px #17203304;
 }
-
-.stat h2 {
-  margin: 10px 0 0;
+h2,h3{margin:0 0 12px}
+h3{font-size:18px}
+.muted{color:var(--muted);font-size:13px}
+.bubbles{
+ display:flex;
+ flex-wrap:wrap;
+ gap:9px;
 }
-
-/* SYLLABUS BUBBLES */
-
-.syllabus-section {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
-  margin: 0 16px 16px;
+.bubble{
+ border:0;
+ border-radius:40px;
+ padding:10px 17px;
+ background:var(--mint);
+ color:#124b43;
+ font-size:13px;
+ font-weight:600;
 }
-
-.syllabus-section h3 {
-  margin: 0 0 15px;
-  font-size: 18px;
+.bubble.active{
+ background:var(--green);
+ color:white;
 }
-
-#syllabusBubbles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.bubble.completed{
+ background:#bbf7d0;
+ color:#166534;
 }
-
-.syllabus-bubble {
-  background: #e7f3f1;
-  color: #0f766e;
-  border: 1px solid #c5e4df;
-  padding: 10px 18px;
-  border-radius: 50px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
+.bubble.started:not(.active):not(.completed){
+ background:#fef3c7;
+ color:#92400e;
 }
-
-.syllabus-bubble:hover {
-  background: #0f766e;
-  color: white;
+.layout{
+ display:grid;
+ grid-template-columns:150px minmax(0,1fr);
+ gap:16px;
+ align-items:start;
 }
-
-.syllabus-bubble.completed {
-  background: #dcfce7;
-  color: #166534;
-  border-color: #86efac;
+.days-panel{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:10px;
+ position:sticky;
+ top:90px;
 }
-
-.syllabus-bubble.active {
-  background: #0f766e;
-  color: white;
+.days-panel h3{
+ font-size:15px;
+ text-align:center;
+ margin:8px 0 12px;
 }
-
-.syllabus-bubble.started:not(.active):not(.completed) {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #fde68a;
+.days-list{
+ max-height:70vh;
+ overflow-y:auto;
+ scrollbar-width:thin;
 }
-
-/* MAIN LAYOUT */
-
-.layout {
-  display: flex;
-  gap: 16px;
-  padding: 0 16px 20px;
-  align-items: flex-start;
+.day{
+ display:block;
+ width:100%;
+ padding:12px;
+ border:0;
+ border-radius:10px;
+ background:#f0f3f9;
+ color:var(--text);
+ text-align:left;
+ margin-bottom:7px;
+ font-weight:600;
 }
-
-.sidebar {
-  width: 180px;
-  flex-shrink: 0;
-  background: white;
-  padding: 10px;
-  border-radius: 14px;
-  height: 75vh;
-  overflow: auto;
-  position: sticky;
-  top: 10px;
+.day small{
+ display:block;
+ font-weight:400;
+ margin-top:5px;
+ font-size:11px;
 }
-
-.day {
-  width: 100%;
-  text-align: left;
-  padding: 12px;
-  margin-bottom: 6px;
-  background: #f1f5f9;
-  color: #334155;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
+.day.active{background:var(--green);color:white}
+.day.completed:not(.active){
+ background:#dcfce7;color:#166534;
 }
-
-.day small {
-  display: block;
-  margin-top: 5px;
-  font-size: 11px;
+.day.holiday:not(.active){
+ background:#ffedd5;color:#9a3412;
 }
-
-.day.active {
-  background: var(--primary);
-  color: white;
+.day.started:not(.active):not(.completed){
+ background:#fef3c7;
 }
-
-.day.complete:not(.active) {
-  background: #dcfce7;
-  color: #166534;
+.progress{
+ height:8px;
+ background:#e2e8f0;
+ border-radius:20px;
+ overflow:hidden;
+ margin:12px 0;
 }
-
-.day.holiday:not(.active) {
-  background: #ffedd5;
-  color: #9a3412;
+.fill{
+ background:var(--green);
+ height:100%;
+ border-radius:20px;
+ transition:width .25s;
 }
-
-.day.started:not(.active):not(.complete) {
-  background: #fef3c7;
-  color: #92400e;
+.daily-head{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ background:#e8f5f1;
+ padding:16px;
+ border-radius:14px;
+ margin-bottom:16px;
 }
-
-main {
-  flex: 1;
-  min-width: 0;
+.daily-head h2{
+ font-size:22px;
+ margin:6px 0;
 }
-
-.card {
-  margin-bottom: 16px;
+.daily-head p{margin:5px 0;font-size:14px}
+.ring{
+ width:66px;
+ height:66px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ flex-shrink:0;
 }
-
-h2, h3 {
-  margin-top: 0;
+.ring-inner{
+ background:white;
+ width:52px;
+ height:52px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ font-weight:bold;
 }
-
-.progress {
-  background: #e2e8f0;
-  height: 10px;
-  border-radius: 20px;
-  overflow: hidden;
-  margin: 12px 0;
+.task{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px 0;
+ border-bottom:1px solid var(--border);
+ cursor:pointer;
 }
-
-.fill {
-  background: var(--primary);
-  height: 100%;
-  transition: width 0.3s;
+.task input{
+ width:20px;
+ height:20px;
+ flex-shrink:0;
+ accent-color:var(--green);
 }
-
-.task {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 17px 0;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
+.task-info{flex:1}
+.time{
+ display:inline-block;
+ background:#e0f3e9;
+ border-radius:8px;
+ padding:6px 10px;
+ font-size:11px;
+ font-weight:600;
+ margin-bottom:6px;
 }
-
-.task input {
-  width: 21px;
-  height: 21px;
-  accent-color: var(--primary);
-  flex-shrink: 0;
+.task:nth-child(2) .time{background:#fff1ce}
+.task:nth-child(3) .time{background:#dbeafe}
+.task:nth-child(4) .time{background:#fce7ef}
+.task:nth-child(5) .time{background:#ede9fe}
+.task:nth-child(6) .time{background:#cffafe}
+.task-name{font-size:14px;line-height:1.5}
+.task.finished .task-name{
+ text-decoration:line-through;
+ color:var(--muted);
 }
-
-.task small {
-  display: block;
-  color: #64748b;
-  margin-bottom: 6px;
+.actions{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:16px;
 }
-
-.task.finished span {
-  text-decoration: line-through;
-  color: #64748b;
+.btn{
+ border:0;
+ border-radius:10px;
+ padding:12px 16px;
+ background:var(--green);
+ color:white;
+ font-size:13px;
+ font-weight:600;
 }
-
-button {
-  font: inherit;
-  cursor: pointer;
+.btn.light{
+ background:var(--mint);
+ color:var(--green);
 }
-
-.btn {
-  border: 0;
-  border-radius: 8px;
-  padding: 12px 16px;
-  background: var(--primary);
-  color: white;
-  margin: 4px 0;
+.btn.gray{
+ background:#eef2f7;
+ color:#334155;
 }
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.btn.danger{
+ background:#fee2e2;
+ color:#b91c1c;
 }
-
-.secondary {
-  background: #475569;
+.actions .btn{flex:1}
+.date-nav{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:16px;
 }
-
-.orange {
-  background: #c2410c;
+.date-center{
+ flex:1;
+ text-align:center;
+ font-size:14px;
+ font-weight:600;
 }
-
-.danger {
-  background: #b91c1c;
+textarea,input[type=number],input[type=date]{
+ width:100%;
+ border:1px solid #cbd5e1;
+ border-radius:10px;
+ padding:12px;
+ background:white;
+ color:var(--text);
 }
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 15px;
+textarea{resize:vertical}
+.subject-card{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ padding:16px;
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ margin-bottom:10px;
+ cursor:pointer;
 }
-
-textarea, input[type=number] {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font: inherit;
+.subject-icon{
+ width:46px;
+ height:46px;
+ border-radius:12px;
+ display:grid;
+ place-items:center;
+ flex-shrink:0;
+ font-size:22px;
 }
-
-textarea {
-  resize: vertical;
+.subject-info{flex:1;min-width:0}
+.subject-info strong{font-size:15px}
+.subject-info small{
+ display:block;
+ margin-top:6px;
+ color:var(--muted);
 }
-
-.subject {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
+.subject-progress{
+ width:100px;
+ text-align:right;
+ font-size:13px;
+ font-weight:600;
 }
-
-.subject-title {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
+.chevron{font-size:22px;color:var(--muted)}
+.overlay{
+ position:fixed;
+ inset:0;
+ background:#0007;
+ z-index:90;
+ display:none;
 }
-
-.muted {
-  color: #64748b;
-  font-size: 13px;
+.overlay.open{display:block}
+.drawer{
+ position:fixed;
+ left:0;
+ top:0;
+ bottom:0;
+ width:300px;
+ max-width:85vw;
+ background:#073f3e;
+ color:white;
+ z-index:100;
+ transform:translateX(-105%);
+ transition:transform .25s;
+ overflow-y:auto;
+ padding:20px 14px;
 }
-
-.schedule-info {
-  background: #f8fafc;
-  border-radius: 10px;
-  padding: 14px;
-  line-height: 1.8;
-  font-size: 14px;
+.drawer.open{transform:translateX(0)}
+.drawer-header{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:8px 4px 20px;
 }
-
-.late {
-  color: #b45309;
+.drawer-header h2{font-size:20px;margin:0}
+.drawer-header small{color:#b7ded6}
+.drawer-header button{color:white}
+.menu-item{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ border:0;
+ width:100%;
+ background:transparent;
+ color:white;
+ text-align:left;
+ border-radius:10px;
+ padding:13px 14px;
+ margin-bottom:4px;
+ font-size:14px;
 }
-
-.on-time {
-  color: #15803d;
+.menu-item.active{
+ background:#a7f3d0;
+ color:#064e3b;
+ font-weight:600;
 }
-
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #64748b;
-  font-size: 13px;
+.menu-item:hover:not(.active){background:#ffffff15}
+.menu-icon{width:23px;font-size:19px}
+.drawer hr{
+ border:0;
+ border-top:1px solid #ffffff30;
+ margin:20px 0;
 }
-
-@media(max-width:650px) {
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    padding: 10px;
-  }
-
-  .stat {
-    padding: 12px;
-  }
-
-  .stat h2 {
-    font-size: 22px;
-  }
-
-  .layout {
-    padding: 0 8px;
-    gap: 8px;
-  }
-
-  .sidebar {
-    width: 83px;
-    padding: 5px;
-  }
-
-  .day {
-    padding: 9px 5px;
-    font-size: 12px;
-  }
-
-  .card {
-    padding: 12px;
-  }
-
-  .btn {
-    font-size: 12px;
-    padding: 10px;
-  }
-
-  header {
-    padding: 20px 15px;
-  }
-
-  header h1 {
-    font-size: 24px;
-  }
-
-  .syllabus-section {
-    margin: 0 10px 12px;
-    padding: 12px;
-  }
-
-  .syllabus-bubble {
-    font-size: 11px;
-    padding: 8px 12px;
-  }
-
-  #syllabusBubbles {
-    gap: 7px;
-  }
-
-  .task {
-    gap: 6px;
-    font-size: 13px;
-  }
+.drawer-label{
+ color:#b7ded6;
+ font-size:13px;
+ padding:8px 14px;
+}
+.target{
+ background:#ffffff12;
+ border:1px solid #ffffff25;
+ border-radius:14px;
+ padding:20px;
+ margin-top:20px;
+}
+.target h2{margin:8px 0 0}
+.page-title{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin-bottom:18px;
+}
+.page-title h2{margin:0}
+.empty{
+ text-align:center;
+ padding:35px 15px;
+ color:var(--muted);
+}
+.note-card{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.6;
+}
+.note-card h3{white-space:normal}
+.score-grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+}
+.score-card{
+ background:var(--mint);
+ border-radius:12px;
+ padding:15px;
+}
+.score-card h2{margin:8px 0 0}
+.calendar{
+ display:grid;
+ grid-template-columns:repeat(7,1fr);
+ gap:6px;
+}
+.calendar-cell{
+ min-height:48px;
+ border:0;
+ border-radius:8px;
+ background:#eef2f7;
+ color:var(--text);
+ padding:8px 2px;
+ font-size:12px;
+}
+.calendar-cell.done{background:#bbf7d0}
+.calendar-cell.off{background:#ffedd5}
+.calendar-cell.selected{background:var(--green);color:white}
+footer{
+ text-align:center;
+ color:var(--muted);
+ padding:20px;
+ font-size:12px;
+}
+@media(min-width:1100px){
+ .dashboard-content{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 300px;
+  gap:16px;
+ }
+ .task-info{
+  display:flex;
+  align-items:center;
+  gap:14px;
+ }
+ .time{margin:0;min-width:155px;text-align:center}
+}
+@media(max-width:1099px){
+ .desktop-extra{display:none}
+}
+@media(max-width:650px){
+ header{padding:12px 10px;gap:8px}
+ header h1{font-size:17px}
+ header small{font-size:10px}
+ .icon-btn{font-size:21px}
+ .container{padding:10px}
+ .goal{font-size:12px;padding:13px 8px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+ .stat{padding:12px;gap:8px;border-radius:12px}
+ .stat-icon{font-size:21px}
+ .stat small{font-size:10px}
+ .stat h2{font-size:23px}
+ .card{padding:12px;border-radius:13px;margin-bottom:12px}
+ h3{font-size:15px}
+ .bubbles{gap:6px}
+ .bubble{font-size:10px;padding:8px 10px}
+ .layout{grid-template-columns:68px minmax(0,1fr);gap:8px}
+ .days-panel{padding:5px;top:76px}
+ .days-panel h3{font-size:11px}
+ .day{padding:10px 5px;font-size:12px}
+ .day small{font-size:10px}
+ .daily-head{padding:10px;gap:6px}
+ .daily-head h2{font-size:17px}
+ .daily-head p{font-size:11px}
+ .ring{width:46px;height:46px}
+ .ring-inner{width:36px;height:36px;font-size:11px}
+ .task{gap:7px;padding:10px 0}
+ .task input{width:18px;height:18px}
+ .task-name{font-size:12px}
+ .time{font-size:10px;padding:5px 7px}
+ .btn{font-size:11px;padding:11px 9px}
+ .subject-card{padding:12px;gap:10px}
+ .subject-info strong{font-size:13px}
+ .subject-info small{font-size:11px}
+ .subject-progress{width:65px}
+ .subject-icon{width:38px;height:38px;font-size:18px}
+ .score-grid{gap:6px}
+ .score-card{padding:10px;font-size:11px}
+ .score-card h2{font-size:20px}
 }
 </style>
 </head>
@@ -393,1282 +519,1177 @@ footer {
 <body>
 
 <header>
-  <h1>GATE CS 2027</h1>
-  <p>65 Study Days · Target 65+ Marks</p>
+ <button class="icon-btn" onclick="toggleMenu(true)" aria-label="Open menu">☰</button>
+ <div>
+  <h1>🎓 GATE CS 2027</h1>
+  <small>Preparation Tracker</small>
+ </div>
+ <div class="spacer"></div>
+ <button class="icon-btn" onclick="go('calendar')" aria-label="Calendar">▦</button>
 </header>
 
-<!-- STATISTICS -->
+<div id="overlay" class="overlay" onclick="toggleMenu(false)"></div>
+<aside id="drawer" class="drawer"></aside>
 
-<div class="stats">
+<main class="container" id="app"></main>
 
-  <div class="stat">
-    <small>Overall Progress</small>
-    <h2 id="overall">0%</h2>
-  </div>
+<input type="file" id="importFile" accept=".json" hidden onchange="restore(event)">
 
-  <div class="stat">
-    <small>Days Completed</small>
-    <h2 id="completed">0/65</h2>
-  </div>
-
-  <div class="stat">
-    <small>Holidays Taken</small>
-    <h2 id="holidayCount">0</h2>
-  </div>
-
-  <div class="stat">
-    <small>Remaining Study Days</small>
-    <h2 id="remaining">65</h2>
-  </div>
-
-</div>
-
-<!-- TOTAL SYLLABUS -->
-
-<section class="syllabus-section">
-  <h3>Total GATE CS Syllabus</h3>
-  <div id="syllabusBubbles"></div>
-</section>
-
-<!-- MAIN CONTENT -->
-
-<div class="layout">
-
-  <aside class="sidebar" id="sidebar"></aside>
-
-  <main>
-
-    <div class="card" id="daily"></div>
-
-    <div class="card">
-      <h3>Subject-wise Progress</h3>
-      <div id="subjects"></div>
-    </div>
-
-    <div class="card">
-      <h3>Mock Test Performance</h3>
-      <div id="mocks"></div>
-    </div>
-
-    <div class="card">
-      <h3>Tracker Settings</h3>
-
-      <div class="schedule-info" id="deadline"></div>
-
-      <p class="muted">
-        Your progress is saved automatically
-        on this browser.
-      </p>
-
-      <div class="actions">
-
-        <button class="btn" onclick="backup()">
-          Export Backup
-        </button>
-
-        <button class="btn secondary"
-          onclick="document.getElementById('importFile').click()">
-          Restore Backup
-        </button>
-
-        <button class="btn danger"
-          onclick="resetTracker()">
-          Reset All
-        </button>
-
-      </div>
-
-      <input type="file"
-        id="importFile"
-        accept=".json"
-        hidden
-        onchange="restore(event)">
-
-    </div>
-
-  </main>
-
-</div>
-
-<footer>
-  GATE CS 2027 · Consistency over perfection
-</footer>
+<footer>GATE CS 2027 · Consistency over perfection</footer>
 
 <script>
 
 const START = "2026-11-27";
 const DEADLINE = "2027-01-30";
-
-// Same storage key preserves existing progress.
 const STORAGE = "gate_cs_2027_tracker_v1";
 
 const blocks = [
-
-  ["C Programming", [
-    "Data types, variables and operators",
-    "Conditions, loops and functions",
-    "Pointers, arrays and strings",
-    "Recursion, structures and C PYQs"
-  ]],
-
-  ["Data Structures", [
-    "Arrays and linked lists",
-    "Stacks and queues",
-    "Trees and binary search trees",
-    "Binary heaps and graphs",
-    "Data structures PYQs and test"
-  ]],
-
-  ["Algorithms", [
-    "Time and space complexity",
-    "Searching, sorting and hashing",
-    "Divide and conquer",
-    "Greedy and dynamic programming",
-    "Graph traversal, MST and shortest paths"
-  ]],
-
-  ["DBMS", [
-    "ER model and relational model",
-    "Keys and relational algebra",
-    "SQL and relational calculus",
-    "Functional dependencies and normalization",
-    "Transactions, file organization and indexing"
-  ]],
-
-  ["Operating Systems", [
-    "Processes, threads and system calls",
-    "CPU scheduling and IPC",
-    "Synchronization and semaphores",
-    "Deadlocks",
-    "Paging, virtual memory and file systems"
-  ]],
-
-  ["Computer Networks", [
-    "OSI, TCP/IP and switching",
-    "Framing, error detection, MAC and Ethernet",
-    "IP addressing and subnetting",
-    "Routing, ARP, DHCP, ICMP and NAT",
-    "TCP, UDP, DNS, HTTP and FTP"
-  ]],
-
-  ["Digital Logic", [
-    "Number systems and computer arithmetic",
-    "Boolean algebra and K-maps",
-    "Combinational circuits",
-    "Sequential circuits and flip-flops"
-  ]],
-
-  ["Computer Architecture", [
-    "Machine instructions and addressing modes",
-    "ALU, datapath and control unit",
-    "Instruction pipelining and hazards",
-    "Cache and memory hierarchy",
-    "I/O, interrupts and DMA"
-  ]],
-
-  ["Theory of Computation", [
-    "DFA and NFA",
-    "Regular expressions and regular languages",
-    "Pumping lemma and context-free grammar",
-    "Pushdown automata",
-    "Turing machines and undecidability"
-  ]],
-
-  ["Compiler Design", [
-    "Lexical analysis",
-    "Top-down and bottom-up parsing",
-    "Syntax-directed translation and runtime environments",
-    "Intermediate code, optimization and data flow analysis"
-  ]],
-
-  ["Engineering Mathematics", [
-    "Discrete mathematics consolidation",
-    "Linear algebra and calculus consolidation",
-    "Probability and statistics sectional test"
-  ]],
-
-  ["Revision", [
-    "C programming and data structures",
-    "Algorithms and DBMS",
-    "Operating systems",
-    "Computer networks",
-    "Digital logic and computer architecture",
-    "TOC and compiler design",
-    "Mathematics and general aptitude"
-  ]],
-
-  ["Mock Tests",
-    Array.from(
-      {length: 8},
-      (_, i) => "Full-length mock test " + (i + 1)
-    )
-  ]
-
+ ["C Programming",[
+  "Data types, variables and operators",
+  "Conditions, loops and functions",
+  "Pointers, arrays and strings",
+  "Recursion, structures and C PYQs"
+ ]],
+ ["Data Structures",[
+  "Arrays and linked lists",
+  "Stacks and queues",
+  "Trees and binary search trees",
+  "Binary heaps and graphs",
+  "Data structures PYQs and test"
+ ]],
+ ["Algorithms",[
+  "Time and space complexity",
+  "Searching, sorting and hashing",
+  "Divide and conquer",
+  "Greedy and dynamic programming",
+  "Graph traversal, MST and shortest paths"
+ ]],
+ ["DBMS",[
+  "ER model and relational model",
+  "Keys and relational algebra",
+  "SQL and relational calculus",
+  "Functional dependencies and normalization",
+  "Transactions, file organization and indexing"
+ ]],
+ ["Operating Systems",[
+  "Processes, threads and system calls",
+  "CPU scheduling and IPC",
+  "Synchronization and semaphores",
+  "Deadlocks",
+  "Paging, virtual memory and file systems"
+ ]],
+ ["Computer Networks",[
+  "OSI, TCP/IP and switching",
+  "Framing, error detection, MAC and Ethernet",
+  "IP addressing and subnetting",
+  "Routing, ARP, DHCP, ICMP and NAT",
+  "TCP, UDP, DNS, HTTP, SMTP and FTP"
+ ]],
+ ["Digital Logic",[
+  "Number systems and computer arithmetic",
+  "Boolean algebra and K-maps",
+  "Combinational circuits",
+  "Sequential circuits and flip-flops"
+ ]],
+ ["Computer Architecture",[
+  "Machine instructions and addressing modes",
+  "ALU, datapath and control unit",
+  "Instruction pipelining and hazards",
+  "Cache and memory hierarchy",
+  "I/O, interrupts and DMA"
+ ]],
+ ["Theory of Computation",[
+  "DFA and NFA",
+  "Regular expressions and regular languages",
+  "Pumping lemma and context-free grammar",
+  "Pushdown automata",
+  "Turing machines and undecidability"
+ ]],
+ ["Compiler Design",[
+  "Lexical analysis",
+  "Top-down and bottom-up parsing",
+  "Syntax-directed translation and runtime environments",
+  "Intermediate code, optimization and data flow analysis"
+ ]],
+ ["Engineering Mathematics",[
+  "Discrete mathematics consolidation",
+  "Linear algebra and calculus consolidation",
+  "Probability and statistics sectional test"
+ ]],
+ ["Revision",[
+  "C programming and data structures",
+  "Algorithms and DBMS",
+  "Operating systems",
+  "Computer networks",
+  "Digital logic and computer architecture",
+  "TOC and compiler design",
+  "Mathematics and general aptitude"
+ ]],
+ ["Mock Tests",Array.from(
+  {length:8},(_,i)=>"Full-length mock test "+(i+1)
+ )]
 ];
 
 const maths = [
-
-  "Propositional logic",
-  "Predicate logic",
-  "Sets and relations",
-  "Functions",
-  "Partial orders and lattices",
-  "Monoids and groups",
-  "Graph connectivity",
-  "Graph matching and coloring",
-  "Combinatorics",
-  "Recurrence relations",
-  "Generating functions",
-  "Matrices",
-  "Determinants",
-  "Systems of linear equations",
-  "Eigenvalues and eigenvectors",
-  "LU decomposition",
-  "Limits",
-  "Continuity",
-  "Differentiation",
-  "Maxima and minima",
-  "Mean value theorem",
-  "Integration",
-  "Probability basics",
-  "Conditional probability",
-  "Bayes theorem",
-  "Random variables",
-  "Mean and variance",
-  "Binomial distribution",
-  "Poisson distribution",
-  "Normal distribution",
-  "Uniform distribution",
-  "Exponential distribution",
-  "Median, mode and standard deviation",
-  "Discrete mathematics PYQs",
-  "Graph theory PYQs",
-  "Combinatorics PYQs",
-  "Linear algebra PYQs",
-  "Calculus PYQs",
-  "Probability PYQs",
-  "Discrete mathematics test",
-  "Linear algebra test",
-  "Calculus test",
-  "Probability test",
-  "Mixed mathematics PYQs",
-  "Weak mathematics topics",
-  "Formula revision",
-  "Mixed mathematics test",
-  "Discrete mathematics revision",
-  "Linear algebra revision",
-  "Probability revision"
-
+ "Propositional logic",
+ "Predicate logic",
+ "Sets and relations",
+ "Functions",
+ "Partial orders and lattices",
+ "Monoids and groups",
+ "Graph connectivity",
+ "Graph matching and coloring",
+ "Combinatorics",
+ "Recurrence relations",
+ "Generating functions",
+ "Matrices",
+ "Determinants",
+ "Systems of linear equations",
+ "Eigenvalues and eigenvectors",
+ "LU decomposition",
+ "Limits",
+ "Continuity",
+ "Differentiation",
+ "Maxima and minima",
+ "Mean value theorem",
+ "Integration",
+ "Probability basics",
+ "Conditional probability",
+ "Bayes theorem",
+ "Random variables",
+ "Mean and variance",
+ "Binomial distribution",
+ "Poisson distribution",
+ "Normal distribution",
+ "Uniform distribution",
+ "Exponential distribution",
+ "Median, mode and standard deviation",
+ "Discrete mathematics PYQs",
+ "Graph theory PYQs",
+ "Combinatorics PYQs",
+ "Linear algebra PYQs",
+ "Calculus PYQs",
+ "Probability PYQs",
+ "Discrete mathematics test",
+ "Linear algebra test",
+ "Calculus test",
+ "Probability test",
+ "Mixed mathematics PYQs",
+ "Weak mathematics topics",
+ "Formula revision",
+ "Mixed mathematics test",
+ "Discrete mathematics revision",
+ "Linear algebra revision",
+ "Probability revision"
 ];
 
 const aptitude = [
-
-  "Percentages",
-  "Ratio and proportion",
-  "Averages",
-  "Profit and loss",
-  "Time and work",
-  "Speed, time and distance",
-  "Numerical computation",
-  "Data interpretation",
-  "Permutations and combinations",
-  "Probability",
-  "English grammar",
-  "Vocabulary",
-  "Reading comprehension",
-  "Analogy",
-  "Logical reasoning",
-  "Spatial aptitude"
-
+ "Percentages",
+ "Ratio and proportion",
+ "Averages",
+ "Profit and loss",
+ "Time and work",
+ "Speed, time and distance",
+ "Numerical computation",
+ "Data interpretation",
+ "Permutations and combinations",
+ "Probability",
+ "English grammar",
+ "Vocabulary",
+ "Reading comprehension",
+ "Analogy",
+ "Logical reasoning",
+ "Spatial aptitude"
 ];
 
-const plan = blocks.flatMap(
-  ([subject, topics]) =>
-    topics.map(topic => ({subject, topic}))
+const plan = blocks.flatMap(([subject,topics])=>
+ topics.map(topic=>({subject,topic}))
 );
 
-const emptyState = () => ({
-  done: {},
-  holidays: [],
-  notes: {},
-  marks: {},
-  selected: START
-});
+const subjects = [
+ ...blocks.slice(0,11).map(b=>b[0]),
+ "General Aptitude"
+];
 
-let state = emptyState();
+const icons = [
+ "⌘","▱","◇","▤","▣","◎",
+ "▦","▧","Σ","{ }","√","◎"
+];
 
-try {
-  const saved = JSON.parse(
-    localStorage.getItem(STORAGE)
-  );
+const colors = [
+ "#dcfce7","#f3e8ff","#ffedd5",
+ "#dbeafe","#ffe4e6","#e0f2fe",
+ "#ede9fe","#ccfbf1","#fce7f3",
+ "#cffafe","#dcfce7","#fce7f3"
+];
 
-  if (saved) {
-    state = {...emptyState(), ...saved};
-  }
-} catch (e) {
-  console.error(e);
+function fresh(){
+ return {
+  done:{},
+  holidays:[],
+  notes:{},
+  marks:{},
+  selected:START
+ };
 }
 
-/* SAVE PROGRESS */
+let state=fresh();
+let page="dashboard";
+let selectedSubject="";
+let calendarMonth=START.slice(0,7);
 
-function save() {
-  try {
-    localStorage.setItem(
-      STORAGE,
-      JSON.stringify(state)
-    );
-  } catch (e) {
-    alert("Unable to save. Please export a backup.");
-  }
+function validDate(d){
+ return typeof d==="string" &&
+ /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+ Number.isFinite(Date.parse(d)) &&
+ new Date(d).toISOString().slice(0,10)===d;
 }
 
-/* DATE FUNCTIONS */
+function cleanState(data){
+ const s=fresh();
 
-function addDate(date, n) {
+ if(!data || typeof data!=="object")return s;
 
-  const d = new Date(date + "T00:00:00Z");
+ if(Array.isArray(data.holidays)){
+  s.holidays=[...new Set(data.holidays)]
+   .filter(d=>validDate(d)&&d>=START);
+ }
 
-  d.setUTCDate(d.getUTCDate() + n);
-
-  return d.toISOString().slice(0, 10);
-
-}
-
-function formatDate(date, full = false) {
-
-  return new Date(
-    date + "T00:00:00Z"
-  ).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    ...(full ? {year: "numeric"} : {}),
-    timeZone: "UTC"
-  });
-
-}
-
-/* AUTOMATIC HOLIDAY SHIFT */
-
-function schedule() {
-
-  let result = [];
-  let date = START;
-  let index = 0;
-
-  while (index < plan.length) {
-
-    if (state.holidays.includes(date)) {
-
-      result.push({
-        date,
-        holiday: true
-      });
-
-    } else {
-
-      result.push({
-        date,
-        index,
-        ...plan[index]
-      });
-
-      index++;
-
-    }
-
-    date = addDate(date, 1);
-
+ for(let i=0;i<plan.length;i++){
+  for(let j=0;j<6;j++){
+   const k=i+"-"+j;
+   if(data.done?.[k]===true)s.done[k]=true;
   }
 
-  return result;
-
-}
-
-/* DAILY TIMETABLE */
-
-function tasks(i) {
-
-  if (i < 50) {
-
-    return [
-
-      [
-        "9:30 AM – 11:30 AM",
-        plan[i].topic
-      ],
-
-      [
-        "11:45 AM – 1:15 PM",
-        "Examples and concept practice"
-      ],
-
-      [
-        "2:30 PM – 4:00 PM",
-        "Solve 20–30 GATE PYQs"
-      ],
-
-      [
-        "5:00 PM – 6:30 PM",
-        "Mathematics: " + maths[i]
-      ],
-
-      [
-        "7:00 PM – 8:00 PM",
-        "Aptitude: " + aptitude[i % aptitude.length]
-      ],
-
-      [
-        "9:00 PM – 9:30 PM",
-        "Revision and short notes"
-      ]
-
-    ];
-
+  if(typeof data.notes?.[i]==="string"){
+   s.notes[i]=data.notes[i];
   }
 
+  const m=data.marks?.[i];
+
+  if(m!==undefined && m!=="" &&
+     Number.isFinite(Number(m)) &&
+     Number(m)>=0 && Number(m)<=100){
+   s.marks[i]=String(m);
+  }
+ }
+
+ if(validDate(data.selected)){
+  s.selected=data.selected;
+ }
+
+ return s;
+}
+
+try{
+ state=cleanState(
+  JSON.parse(localStorage.getItem(STORAGE))
+ );
+}catch(e){}
+
+function save(){
+ try{
+  localStorage.setItem(STORAGE,JSON.stringify(state));
+ }catch(e){
+  console.error("Storage unavailable",e);
+ }
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function addDate(date,n){
+ const d=new Date(date+"T00:00:00Z");
+ d.setUTCDate(d.getUTCDate()+n);
+ return d.toISOString().slice(0,10);
+}
+
+function fmt(date,full=false){
+ return new Date(date+"T00:00:00Z")
+ .toLocaleDateString("en-GB",{
+  day:"numeric",
+  month:"short",
+  ...(full?{year:"numeric",weekday:"short"}:{}),
+  timeZone:"UTC"
+ });
+}
+
+function schedule(){
+ const list=[];
+ let date=START;
+ let i=0;
+ const holidays=new Set(state.holidays);
+
+ while(i<plan.length){
+  if(holidays.has(date)){
+   list.push({date,holiday:true});
+  }else{
+   list.push({date,index:i,...plan[i]});
+   i++;
+  }
+  date=addDate(date,1);
+ }
+ return list;
+}
+
+function current(){
+ const list=schedule();
+ return list.find(d=>d.date===state.selected)||list[0];
+}
+
+function tasks(i){
+ if(i<50){
   return [
-
-    [
-      "9:30 AM – 12:30 PM",
-      plan[i].topic
-    ],
-
-    [
-      "1:30 PM – 3:30 PM",
-      "PYQs and error analysis"
-    ],
-
-    [
-      "4:00 PM – 5:00 PM",
-      "Practice weak topics"
-    ],
-
-    [
-      "5:00 PM – 6:00 PM",
-      "Engineering mathematics"
-    ],
-
-    [
-      "7:00 PM – 7:30 PM",
-      "General aptitude"
-    ],
-
-    [
-      "9:00 PM – 9:30 PM",
-      "Formula revision"
-    ]
-
+   ["9:30 AM – 11:30 AM",plan[i].topic],
+   ["11:45 AM – 1:15 PM","Examples and concept practice"],
+   ["2:30 PM – 4:00 PM","Solve 20–30 GATE PYQs"],
+   ["5:00 PM – 6:30 PM","Mathematics: "+maths[i]],
+   ["7:00 PM – 8:00 PM","Aptitude: "+aptitude[i%aptitude.length]],
+   ["9:00 PM – 9:30 PM","Revision and short notes"]
   ];
-
+ }
+ return [
+  ["9:30 AM – 12:30 PM",plan[i].topic],
+  ["1:30 PM – 3:30 PM","PYQs and error analysis"],
+  ["4:00 PM – 5:00 PM","Practice weak topics"],
+  ["5:00 PM – 6:00 PM","Engineering Mathematics"],
+  ["7:00 PM – 7:30 PM","General Aptitude"],
+  ["9:00 PM – 9:30 PM","Formula revision"]
+ ];
 }
 
-/* PROGRESS FUNCTIONS */
-
-function count(i) {
-
-  return tasks(i).filter(
-    (_, j) => state.done[i + "-" + j]
-  ).length;
-
+function count(i){
+ return tasks(i).filter(
+  (_,j)=>state.done[i+"-"+j]
+ ).length;
 }
 
-function percent(i) {
-
-  return Math.round(
-    count(i) / tasks(i).length * 100
-  );
-
+function percent(i){
+ return Math.round(count(i)/6*100);
 }
 
-function progressBar(p) {
+function completedDays(){
+ return plan.filter((_,i)=>count(i)===6).length;
+}
 
-  p = Math.min(100, Math.max(0, p));
+function overall(){
+ return Math.round(
+  plan.reduce((s,_,i)=>s+count(i),0)/
+  (plan.length*6)*100
+ );
+}
 
-  return `
-    <div class="progress">
-      <div class="fill" style="width:${p}%"></div>
+function bar(p){
+ return `<div class="progress">
+  <div class="fill" style="width:${Math.max(0,Math.min(100,p))}%"></div>
+ </div>`;
+}
+
+function refs(subject){
+ const result=[];
+
+ plan.forEach((d,i)=>{
+  if(subject==="General Aptitude"){
+   result.push({i,j:4});
+  }else if(subject==="Engineering Mathematics"){
+   result.push({i,j:3});
+   if(d.subject===subject){
+    [0,1,2,5].forEach(j=>result.push({i,j}));
+   }
+  }else if(d.subject===subject){
+   [0,1,2,5].forEach(j=>result.push({i,j}));
+  }
+ });
+
+ return result;
+}
+
+function subjectPercent(subject){
+ const r=refs(subject);
+ return r.length?Math.round(
+  r.filter(({i,j})=>state.done[i+"-"+j]).length/
+  r.length*100
+ ):0;
+}
+
+/* NAVIGATION MENU */
+
+const menuItems=[
+ ["dashboard","⌂","Dashboard"],
+ ["daily","▦","Daily Plan"],
+ ["subjects","▱","Subject Wise Plan"],
+ ["mocks","✓","Mock Tests"],
+ ["progress","▥","Progress & Analytics"],
+ ["notes","▤","Notes"],
+ ["holidays","☂","Holidays"],
+ ["settings","⚙","Settings"]
+];
+
+function toggleMenu(open){
+ document.getElementById("drawer")
+ .classList.toggle("open",open);
+
+ document.getElementById("overlay")
+ .classList.toggle("open",open);
+
+ document.body.style.overflow=open?"hidden":"";
+}
+
+function renderMenu(){
+ document.getElementById("drawer").innerHTML=`
+  <div class="drawer-header">
+   <span style="font-size:30px">🎓</span>
+   <div>
+    <h2>GATE CS 2027</h2>
+    <small>Preparation Tracker</small>
+   </div>
+   <button class="icon-btn" onclick="toggleMenu(false)">×</button>
+  </div>
+
+  ${menuItems.map(([id,icon,name])=>`
+   <button class="menu-item ${page===id?"active":""}"
+    onclick="go('${id}')">
+    <span class="menu-icon">${icon}</span>${name}
+   </button>
+  `).join("")}
+
+  <hr>
+  <div class="drawer-label">Quick Links</div>
+
+  <button class="menu-item" onclick="go('subjects')">▤　Total Syllabus</button>
+  <button class="menu-item" onclick="go('daily')">◷　Study Timetable</button>
+  <button class="menu-item" onclick="revision()">◎　Revision Plan</button>
+  <button class="menu-item" onclick="backup()">↓　Export Backup</button>
+  <button class="menu-item" onclick="resetTracker()">↻　Reset Tracker</button>
+
+  <div class="target">
+   Target
+   <h2>🎯 65+ Marks</h2>
+  </div>
+ `;
+}
+
+function go(p){
+ page=p;
+ toggleMenu(false);
+ render();
+ window.scrollTo({top:0,behavior:"instant"});
+}
+
+function revision(){
+ const d=schedule().find(d=>d.subject==="Revision");
+ if(d){
+  state.selected=d.date;
+  save();
+  go("daily");
+ }
+}
+
+function selectDate(date,destination){
+ state.selected=date;
+ if(destination)page=destination;
+ save();
+ render();
+
+ const active=document.querySelector(".day.active");
+
+ if(active){
+  const list=active.parentElement;
+  list.scrollTop=Math.max(0,active.offsetTop-list.offsetTop-60);
+ }
+}
+
+function navigate(n){
+ const list=schedule();
+ const i=list.findIndex(d=>d.date===current().date);
+ if(list[i+n])selectDate(list[i+n].date);
+}
+
+function openSubject(subject){
+ selectedSubject=subject;
+ go("subjectDetail");
+}
+
+function openTask(i){
+ const d=schedule().find(d=>d.index===i);
+ if(d)selectDate(d.date,"daily");
+ window.scrollTo(0,0);
+}
+
+function resume(){
+ const d=schedule().find(
+  d=>!d.holiday && count(d.index)<6
+ );
+ if(d)selectDate(d.date,"daily");
+ else alert("All 65 study days are completed!");
+}
+
+/* TASKS AND HOLIDAYS */
+
+function toggleTask(i,j){
+ const k=i+"-"+j;
+ state.done[k]=!state.done[k];
+ save();
+ render();
+}
+
+function completeDay(i){
+ for(let j=0;j<6;j++){
+  state.done[i+"-"+j]=true;
+ }
+ save();
+ render();
+}
+
+function takeHoliday(date=state.selected){
+ const row=schedule().find(d=>d.date===date);
+
+ if(!row || row.holiday)return;
+
+ if(count(row.index)>0){
+  alert("This day has study progress. Uncheck its tasks before taking a holiday.");
+  return;
+ }
+
+ if(!confirm("Take a holiday on "+fmt(date)+"? The remaining study days will shift forward."))return;
+
+ state.holidays.push(date);
+ save();
+ render();
+}
+
+function removeHoliday(date){
+ state.holidays=state.holidays.filter(d=>d!==date);
+ save();
+ render();
+}
+
+function saveNote(i,value){
+ state.notes[i]=value;
+ save();
+}
+
+function saveMark(i,value){
+ if(value!=="" &&
+  (!Number.isFinite(Number(value)) ||
+  Number(value)<0 || Number(value)>100)){
+  alert("Enter marks between 0 and 100.");
+  render();
+  return;
+ }
+ state.marks[i]=value;
+ save();
+ render();
+}
+
+/* DASHBOARD COMPONENTS */
+
+function statsHTML(){
+ return `<div class="stats">
+  ${[
+   ["▥","Overall Progress",overall()+"%"],
+   ["▦","Days Completed",completedDays()+"/65"],
+   ["☂","Holidays Taken",state.holidays.length],
+   ["⌛","Remaining Days",65-completedDays()]
+  ].map(([icon,label,value])=>`
+   <div class="stat">
+    <span class="stat-icon">${icon}</span>
+    <div>
+     <small>${label}</small>
+     <h2>${value}</h2>
     </div>
-  `;
-
+   </div>
+  `).join("")}
+ </div>`;
 }
 
-function selectDate(date) {
-
-  state.selected = date;
-
-  save();
-  render();
-
-  const active = document.querySelector(".day.active");
-
-  if (active) {
-    active.scrollIntoView({
-      block: "nearest",
-      behavior: "smooth"
-    });
-  }
-
+function bubblesHTML(){
+ return `<section class="card">
+  <h3>▤ Total GATE CS Syllabus</h3>
+  <div class="bubbles">
+   ${subjects.map(s=>{
+    const p=subjectPercent(s);
+    return `<button class="bubble
+     ${current().subject===s?"active":""}
+     ${p===100?"completed":p>0?"started":""}"
+     onclick="openSubject('${s}')">
+     ${p===100?"✓ ":""}${s}
+    </button>`;
+   }).join("")}
+  </div>
+ </section>`;
 }
 
-function toggleTask(i, j) {
-
-  const key = i + "-" + j;
-
-  state.done[key] = !state.done[key];
-
-  save();
-  render();
-
+function daysHTML(){
+ return `<aside class="days-panel">
+  <h3>Days (65)</h3>
+  <div class="days-list">
+   ${schedule().map(d=>`
+    <button class="day
+     ${d.date===current().date?"active":""}
+     ${d.holiday?"holiday":
+       count(d.index)===6?"completed":
+       count(d.index)>0?"started":""}"
+     onclick="selectDate('${d.date}')">
+     ${d.holiday?"Holiday":
+       "Day "+(d.index+1)+(count(d.index)===6?" ✓":"")}
+     <small>${fmt(d.date)}</small>
+    </button>
+   `).join("")}
+  </div>
+ </aside>`;
 }
 
-function completeDay(i) {
+function dailyHTML(){
+ const d=current();
 
-  tasks(i).forEach(
-    (_, j) => state.done[i + "-" + j] = true
-  );
+ const navigation=`
+  <div class="date-nav">
+   <button class="btn gray" onclick="navigate(-1)">❮</button>
+   <div class="date-center">
+    ${d.holiday?"Holiday":"Day "+(d.index+1)+" of 65"}
+    <div class="muted">${fmt(d.date,true)}</div>
+   </div>
+   <button class="btn gray" onclick="navigate(1)">❯</button>
+  </div>`;
 
-  save();
-  render();
+ if(d.holiday){
+  return `<section class="card">
+   ${navigation}
+   <div class="empty">
+    <div style="font-size:45px">☂</div>
+    <h2>Rest Day</h2>
+    <p>Your study schedule has been shifted automatically.</p>
+    <button class="btn light" onclick="removeHoliday('${d.date}')">
+     Remove Holiday
+    </button>
+   </div>
+  </section>`;
+ }
 
+ const i=d.index;
+ const p=percent(i);
+
+ return `<section class="card">
+  ${navigation}
+
+  <div class="daily-head">
+   <div style="flex:1;min-width:0">
+    <div class="muted">Today's Subject</div>
+    <h2>${d.subject}</h2>
+    <p>${d.topic}</p>
+   </div>
+   <div class="ring" style="background:conic-gradient(var(--green) ${p}%,#d4dce4 0)">
+    <div class="ring-inner">${p}%</div>
+   </div>
+  </div>
+
+  <h3>◷ Today's Study Plan</h3>
+
+  <div>
+   ${tasks(i).map(([time,task],j)=>`
+    <label class="task ${state.done[i+"-"+j]?"finished":""}">
+     <div class="task-info">
+      <div class="time">${time}</div>
+      <div class="task-name">${task}</div>
+     </div>
+     <input type="checkbox"
+      ${state.done[i+"-"+j]?"checked":""}
+      onchange="toggleTask(${i},${j})">
+    </label>
+   `).join("")}
+  </div>
+
+  <div style="margin-top:20px">
+   <strong>Daily Progress: ${p}%</strong>
+   ${bar(p)}
+  </div>
+
+  <div class="actions">
+   <button class="btn light" onclick="takeHoliday()">☂ Take Holiday</button>
+   <button class="btn" ${p===100?"disabled":""}
+    onclick="completeDay(${i})">
+    ${p===100?"✓ Completed":"✓ Complete Day"}
+   </button>
+  </div>
+
+  ${d.subject==="Mock Tests"?`
+   <h3 style="margin-top:20px">Mock Test Score</h3>
+   <input type="number" min="0" max="100" step="0.01"
+    value="${esc(state.marks[i]??"")}"
+    placeholder="Enter marks out of 100"
+    onchange="saveMark(${i},this.value)">
+  `:""}
+
+  <h3 style="margin-top:20px">My Notes / Doubts</h3>
+
+  <textarea rows="3" placeholder="Add your notes..."
+   oninput="saveNote(${i},this.value)">${esc(state.notes[i]||"")}</textarea>
+ </section>`;
 }
 
-/* HOLIDAY FUNCTIONS */
-
-function takeHoliday() {
-
-  const row = schedule().find(
-    d => d.date === state.selected
-  );
-
-  if (!row || row.holiday) return;
-
-  if (count(row.index) > 0) {
-
-    alert(
-      "This day already has progress. " +
-      "Uncheck its tasks before taking a holiday."
-    );
-
-    return;
-
-  }
-
-  if (!confirm(
-    "Take a holiday? Remaining study days " +
-    "will shift to the next available date."
-  )) return;
-
-  state.holidays.push(row.date);
-
-  save();
-  render();
-
-}
-
-function removeHoliday() {
-
-  state.holidays = state.holidays.filter(
-    d => d !== state.selected
-  );
-
-  save();
-  render();
-
-}
-
-/* NAVIGATION */
-
-function navigate(n) {
-
-  const list = schedule();
-
-  const i = list.findIndex(
-    d => d.date === state.selected
-  );
-
-  if (list[i + n]) {
-    selectDate(list[i + n].date);
-  }
-
-}
-
-function resume() {
-
-  const row = schedule().find(
-    d => !d.holiday && percent(d.index) < 100
-  );
-
-  if (row) {
-
-    selectDate(row.date);
-
-  } else {
-
-    alert("Congratulations! All study days completed.");
-
-  }
-
-}
-
-/* NOTES AND MOCK MARKS */
-
-function saveNote(i, value) {
-
-  state.notes[i] = value;
-  save();
-
-}
-
-function saveMark(i, value) {
-
-  if (
-    value !== "" &&
-    (
-      !Number.isFinite(Number(value)) ||
-      Number(value) < 0 ||
-      Number(value) > 100
-    )
-  ) {
-
-    alert("Enter marks between 0 and 100.");
-    render();
-    return;
-
-  }
-
-  state.marks[i] = value;
-
-  save();
-  renderMocks();
-
-}
-
-/* TOP STATISTICS */
-
-function renderStats() {
-
-  const completed = plan.filter(
-    (_, i) => percent(i) === 100
-  ).length;
-
-  const totalTasks = plan.reduce(
-    (s, _, i) => s + tasks(i).length, 0
-  );
-
-  const doneTasks = plan.reduce(
-    (s, _, i) => s + count(i), 0
-  );
-
-  document.getElementById("overall").textContent =
-    Math.round(doneTasks / totalTasks * 100) + "%";
-
-  document.getElementById("completed").textContent =
-    completed + "/" + plan.length;
-
-  document.getElementById("holidayCount").textContent =
-    state.holidays.length;
-
-  document.getElementById("remaining").textContent =
-    plan.length - completed;
-
-  const list = schedule();
-
-  const end = list[list.length - 1].date;
-
-  const late = Math.max(
-    0,
-    Math.round(
-      (new Date(end) - new Date(DEADLINE)) / 86400000
-    )
-  );
-
-  // Deadline information moved to settings.
-
-  document.getElementById("deadline").innerHTML = `
-    <b>Target deadline:</b>
-    ${formatDate(DEADLINE, true)}
-    <br>
-
-    <b>Expected completion:</b>
-    ${formatDate(end, true)}
-    <br>
-
-    ${late > 0
-      ? `<span class="late">
-          Schedule exceeds deadline by ${late} day(s).
-         </span>`
-      : `<span class="on-time">
-          Schedule is within the target deadline.
-         </span>`
-    }
-  `;
-
-}
-
-/* SYLLABUS BUBBLES */
-
-function subjectTasks(subject) {
-
-  const refs = [];
-
-  plan.forEach((d, i) => {
-
-    if (subject === "General Aptitude") {
-
-      refs.push({i, j: 4});
-
-    } else if (subject === "Engineering Mathematics") {
-
-      refs.push({i, j: 3});
-
-      if (d.subject === subject) {
-
-        [0, 1, 2, 5].forEach(
-          j => refs.push({i, j})
-        );
-
-      }
-
-    } else if (d.subject === subject) {
-
-      tasks(i).forEach(
-        (_, j) => refs.push({i, j})
-      );
-
-    }
-
-  });
-
-  return refs;
-
-}
-
-function syllabusSubjects() {
-
-  return [
-
-    ...blocks
-      .filter(
-        b => b[0] !== "Revision" &&
-             b[0] !== "Mock Tests"
-      )
-      .map(b => b[0]),
-
-    "General Aptitude"
-
-  ];
-
-}
-
-function renderSyllabusBubbles() {
-
-  const current = schedule().find(
-    d => d.date === state.selected
-  );
-
-  document.getElementById("syllabusBubbles")
-    .innerHTML = syllabusSubjects().map(subject => {
-
-      const refs = subjectTasks(subject);
-
-      const finished = refs.filter(
-        ({i, j}) => state.done[i + "-" + j]
-      ).length;
-
-      const completed =
-        refs.length > 0 &&
-        finished === refs.length;
-
-      const active =
-        current?.subject === subject;
-
-      const started =
-        finished > 0 && !completed;
-
-      return `
-        <button
-          class="syllabus-bubble
-          ${completed ? "completed" : ""}
-          ${active ? "active" : ""}
-          ${started ? "started" : ""}"
-          onclick="openSubject('${subject}')">
-
-          ${completed ? "✓ " : ""}
-          ${subject}
-
-        </button>
-      `;
-
-    }).join("");
-
-}
-
-function openSubject(subject) {
-
-  const list = schedule();
-
-  const refs = subjectTasks(subject);
-
-  const next = refs.find(
-    ({i, j}) => !state.done[i + "-" + j]
-  ) || refs[0];
-
-  if (!next) return;
-
-  const row = list.find(
-    d => !d.holiday && d.index === next.i
-  );
-
-  if (row) selectDate(row.date);
-
-}
-
-/* VERTICAL DAY SIDEBAR */
-
-function renderSidebar() {
-
-  document.getElementById("sidebar").innerHTML =
-    schedule().map(d => {
-
-      const active =
-        d.date === state.selected ? "active" : "";
-
-      const complete =
-        !d.holiday && percent(d.index) === 100;
-
-      const started =
-        !d.holiday && count(d.index) > 0;
-
-      return `
-
-        <button
-          class="day
-          ${active}
-          ${d.holiday ? "holiday" : ""}
-          ${complete ? "complete" : ""}
-          ${started ? "started" : ""}"
-
-          onclick="selectDate('${d.date}')">
-
-          ${d.holiday
-            ? "🌴 Holiday"
-            : "Day " + (d.index + 1) +
-              (complete ? " ✓" : "")
-          }
-
-          <small>${formatDate(d.date)}</small>
-
-        </button>
-
-      `;
-
-    }).join("");
-
-}
-
-/* DAILY STUDY CARD */
-
-function renderDaily() {
-
-  const list = schedule();
-
-  let row = list.find(
-    d => d.date === state.selected
-  );
-
-  if (!row) {
-
-    row = list[0];
-    state.selected = row.date;
-
-  }
-
-  const el = document.getElementById("daily");
-
-  if (row.holiday) {
-
-    el.innerHTML = `
-
-      <p class="muted">
-        ${formatDate(row.date, true)}
-      </p>
-
-      <h2>🌴 Holiday</h2>
-
-      <p>
-        Enjoy your rest day.
-        Your study schedule has been shifted
-        automatically.
-      </p>
-
-      <button class="btn orange"
-        onclick="removeHoliday()">
-        Remove Holiday
-      </button>
-
+function dashboard(){
+ return `
+  <div class="goal">
+   🎯 65-Day Preparation Plan · Target 65+ Marks
+  </div>
+
+  ${statsHTML()}
+  ${bubblesHTML()}
+
+  <div class="layout">
+   ${daysHTML()}
+
+   <div class="dashboard-content">
+    <div>${dailyHTML()}</div>
+
+    <div class="desktop-extra">
+     <section class="card">
+      <h3>Subject Progress</h3>
+      ${subjects.map(s=>`
+       <div style="margin:14px 0">
+        <div style="display:flex;justify-content:space-between;font-size:12px;gap:8px">
+         <span>${s}</span>
+         <b>${subjectPercent(s)}%</b>
+        </div>
+        ${bar(subjectPercent(s))}
+       </div>
+      `).join("")}
+     </section>
+
+     <section class="card">
+      <h3>Quick Actions</h3>
       <div class="actions">
-
-        <button class="btn secondary"
-          onclick="navigate(-1)">
-          Previous
-        </button>
-
-        <button class="btn"
-          onclick="navigate(1)">
-          Next
-        </button>
-
+       <button class="btn light" onclick="resume()">Resume Study</button>
+       <button class="btn light" onclick="go('mocks')">Mock Tests</button>
+       <button class="btn light" onclick="go('notes')">Notes</button>
       </div>
-
-    `;
-
-    return;
-
-  }
-
-  const i = row.index;
-
-  el.innerHTML = `
-
-    <p class="muted">
-      DAY ${i + 1} OF ${plan.length}
-      · ${formatDate(row.date)}
-    </p>
-
-    <h2>${row.subject}</h2>
-
-    <p>${row.topic}</p>
-
-    <b>Daily Progress: ${percent(i)}%</b>
-
-    ${progressBar(percent(i))}
-
-    ${tasks(i).map(([time, task], j) => `
-
-      <label class="task
-        ${state.done[i + "-" + j] ? "finished" : ""}">
-
-        <input type="checkbox"
-
-          ${state.done[i + "-" + j] ? "checked" : ""}
-
-          onchange="toggleTask(${i}, ${j})">
-
-        <div>
-
-          <small>${time}</small>
-
-          <span>${task}</span>
-
-        </div>
-
-      </label>
-
-    `).join("")}
-
-    ${row.subject === "Mock Tests" ? `
-
-      <h3 style="margin-top:20px">
-        Mock Test Marks
-      </h3>
-
-      <input id="dailyMark"
-        type="number"
-        min="0"
-        max="100"
-        step="0.01"
-        placeholder="Marks out of 100"
-        onchange="saveMark(${i}, this.value)">
-
-    ` : ""}
-
-    <h3 style="margin-top:20px">
-      My Notes / Doubts
-    </h3>
-
-    <textarea id="note"
-      rows="3"
-      placeholder="Write your notes..."
-      oninput="saveNote(${i}, this.value)">
-    </textarea>
-
-    <div class="actions">
-
-      <button class="btn"
-        ${percent(i) === 100 ? "disabled" : ""}
-        onclick="completeDay(${i})">
-
-        ${percent(i) === 100
-          ? "✓ Day Completed"
-          : "✓ Complete Day"}
-
-      </button>
-
-      <button class="btn orange"
-        onclick="takeHoliday()">
-        🌴 Take Holiday
-      </button>
-
+     </section>
     </div>
+   </div>
+  </div>`;
+}
 
-    <div class="actions">
+/* PAGE HEADER */
 
-      <button class="btn secondary"
-        onclick="navigate(-1)">
-        Previous
-      </button>
+function titleHTML(title){
+ return `<div class="page-title">
+  <button class="btn light" onclick="go('dashboard')">←</button>
+  <h2>${title}</h2>
+ </div>`;
+}
 
-      <button class="btn secondary"
-        onclick="navigate(1)">
-        Next
-      </button>
+/* SUBJECT WISE PLAN */
 
-      <button class="btn"
-        onclick="resume()">
-        Resume Study
-      </button>
+function subjectsPage(){
+ return titleHTML("Subject Wise Plan")+
+ subjects.map((s,i)=>{
+  const p=subjectPercent(s);
+  const n=plan.filter(d=>d.subject===s).length;
 
+  const detail=s==="General Aptitude"
+   ?"16 topic groups · Daily"
+   :s==="Engineering Mathematics"
+   ?"Mathematics · Daily"
+   :n+" topic groups · "+n+" days";
+
+  return `<div class="subject-card" role="button" tabindex="0"
+   onclick="openSubject('${s}')"
+   onkeydown="if(event.key==='Enter')openSubject('${s}')">
+   <div class="subject-icon" style="background:${colors[i]}">
+    ${icons[i]}
+   </div>
+   <div class="subject-info">
+    <strong>${s}</strong>
+    <small>${detail}</small>
+   </div>
+   <div class="subject-progress">
+    ${p}%
+    ${bar(p)}
+   </div>
+   <span class="chevron">›</span>
+  </div>`;
+ }).join("");
+}
+
+function subjectDetail(){
+ const s=selectedSubject;
+ const p=subjectPercent(s);
+
+ const ids=[...new Set(refs(s).map(r=>r.i))];
+
+ return `
+  <div class="page-title">
+   <button class="btn light" onclick="go('subjects')">←</button>
+   <h2>${s}</h2>
+  </div>
+
+  <section class="card">
+   <strong>Subject Progress: ${p}%</strong>
+   ${bar(p)}
+  </section>
+
+  ${ids.map(i=>{
+   const d=schedule().find(d=>d.index===i);
+
+   const r=refs(s).filter(x=>x.i===i);
+
+   const done=r.every(
+    ({i,j})=>state.done[i+"-"+j]
+   );
+
+   const topic=s==="General Aptitude"
+    ?tasks(i)[4][1]
+    :s==="Engineering Mathematics"
+     ?tasks(i)[3][1]
+     :plan[i].topic;
+
+   return `<div class="subject-card" onclick="openTask(${i})">
+    <div class="subject-icon" style="background:${done?"#bbf7d0":"#e1f3ed"}">
+     ${done?"✓":"○"}
     </div>
+    <div class="subject-info">
+     <strong>${topic}</strong>
+     <small>Day ${i+1} · ${fmt(d.date)}</small>
+    </div>
+    <span class="chevron">›</span>
+   </div>`;
+  }).join("")}`;
+}
 
-  `;
+/* MOCK TEST PAGE */
 
-  document.getElementById("note").value =
-    state.notes[i] || "";
+function mocksPage(){
+ const rows=schedule().filter(d=>d.subject==="Mock Tests");
 
-  const mark = document.getElementById("dailyMark");
+ const scores=rows.map(d=>state.marks[d.index])
+ .filter(v=>v!==undefined&&v!=="").map(Number);
 
-  if (mark) {
-    mark.value = state.marks[i] ?? "";
+ const avg=scores.length
+  ?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)
+  :"—";
+
+ return titleHTML("Mock Tests")+`
+  <section class="card">
+   <div class="score-grid">
+    <div class="score-card">Attempted<h2>${scores.length}/8</h2></div>
+    <div class="score-card">Average<h2>${avg}</h2></div>
+    <div class="score-card">Best Score<h2>${scores.length?Math.max(...scores):"—"}</h2></div>
+   </div>
+  </section>
+
+  ${rows.map((d,j)=>`
+   <section class="card">
+    <h3>Mock Test ${j+1}</h3>
+    <p class="muted">${fmt(d.date,true)} · 3 Hours · 100 Marks</p>
+
+    <input type="number" min="0" max="100" step="0.01"
+     placeholder="Enter marks / 100"
+     value="${esc(state.marks[d.index]??"")}"
+     onchange="saveMark(${d.index},this.value)">
+
+    ${bar(Number(state.marks[d.index])||0)}
+
+    <button class="btn light" onclick="openTask(${d.index})">
+     View Test Day
+    </button>
+   </section>
+  `).join("")}`;
+}
+
+/* PROGRESS ANALYTICS */
+
+function progressPage(){
+ return titleHTML("Progress & Analytics")+
+ statsHTML()+`
+  <section class="card">
+   <h3>Overall Completion</h3>
+   <h2>${overall()}%</h2>
+   ${bar(overall())}
+   <p class="muted">
+    ${plan.reduce((s,_,i)=>s+count(i),0)} / 390 tasks completed
+   </p>
+  </section>
+
+  <section class="card">
+   <h3>Subject-wise Progress</h3>
+   ${subjects.map(s=>`
+    <div style="padding:10px 0">
+     <div style="display:flex;justify-content:space-between;gap:10px">
+      <span>${s}</span>
+      <strong>${subjectPercent(s)}%</strong>
+     </div>
+     ${bar(subjectPercent(s))}
+    </div>
+   `).join("")}
+  </section>
+
+  <section class="card">
+   <h3>Preparation Phases</h3>
+   ${[
+    ["Syllabus Completion",0,50],
+    ["Revision",50,57],
+    ["Mock Tests",57,65]
+   ].map(([label,a,b])=>{
+    const n=plan.slice(a,b).filter(
+     (_,i)=>count(a+i)===6
+    ).length;
+    return `<p>${label} — ${n}/${b-a} days</p>
+     ${bar(n/(b-a)*100)}`;
+   }).join("")}
+  </section>`;
+}
+
+/* NOTES PAGE */
+
+function notesPage(){
+ const ids=Object.keys(state.notes)
+ .map(Number)
+ .filter(i=>state.notes[i]?.trim())
+ .sort((a,b)=>a-b);
+
+ return titleHTML("My Notes")+
+ (ids.length?ids.map(i=>`
+  <section class="card note-card">
+   <h3>${plan[i].subject}</h3>
+   <div class="muted">Day ${i+1}</div>
+   <p>${esc(state.notes[i])}</p>
+   <button class="btn light" onclick="openTask(${i})">Edit Note</button>
+  </section>
+ `).join(""):`
+  <section class="card empty">
+   <div style="font-size:40px">▤</div>
+   <h3>No notes yet</h3>
+   <p>Add notes from your daily study plan.</p>
+   <button class="btn" onclick="go('daily')">Open Daily Plan</button>
+  </section>`);
+}
+
+/* HOLIDAYS PAGE */
+
+function holidaysPage(){
+ const list=schedule();
+ const end=list[list.length-1].date;
+ const delay=Math.max(0,Math.round(
+  (new Date(end)-new Date(DEADLINE))/86400000
+ ));
+
+ return titleHTML("Holidays")+`
+  <section class="card">
+   <h3>☂ Holidays Taken: ${state.holidays.length}</h3>
+   <p>Target deadline: ${fmt(DEADLINE,true)}</p>
+   <p>Expected completion: ${fmt(end,true)}</p>
+   <p class="muted">
+    ${delay?delay+" day(s) beyond the target deadline.":"Your schedule is on track."}
+   </p>
+
+   <label class="muted">Choose a holiday date</label>
+
+   <input id="holidayDate" type="date"
+    min="${START}" max="${end}"
+    value="${current().date}">
+
+   <div class="actions">
+    <button class="btn" onclick="takeHoliday(document.getElementById('holidayDate').value)">
+     Add Holiday
+    </button>
+   </div>
+  </section>
+
+  ${state.holidays.length?
+   [...state.holidays].sort().map(d=>`
+    <section class="card">
+     <h3>☂ ${fmt(d,true)}</h3>
+     <p class="muted">Scheduled rest day</p>
+     <button class="btn light" onclick="removeHoliday('${d}')">
+      Remove Holiday
+     </button>
+    </section>
+   `).join(""):
+   '<div class="card empty">No holidays taken yet.</div>'}`;
+}
+
+/* CALENDAR PAGE */
+
+function changeMonth(n){
+ const d=new Date(calendarMonth+"-01T00:00:00Z");
+ d.setUTCMonth(d.getUTCMonth()+n);
+ calendarMonth=d.toISOString().slice(0,7);
+ render();
+}
+
+function calendarPage(){
+ const first=calendarMonth+"-01";
+ const date=new Date(first+"T00:00:00Z");
+ const offset=(date.getUTCDay()+6)%7;
+
+ const next=new Date(date);
+ next.setUTCMonth(next.getUTCMonth()+1);
+
+ const length=Math.round((next-date)/86400000);
+
+ const list=schedule();
+
+ return titleHTML("Study Calendar")+`
+  <section class="card">
+   <div class="date-nav">
+    <button class="btn gray" onclick="changeMonth(-1)">❮</button>
+    <div class="date-center">
+     ${date.toLocaleDateString("en-GB",{
+      month:"long",year:"numeric",timeZone:"UTC"
+     })}
+    </div>
+    <button class="btn gray" onclick="changeMonth(1)">❯</button>
+   </div>
+
+   <div class="calendar">
+    ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
+     .map(d=>`<div class="muted" style="text-align:center">${d}</div>`).join("")}
+
+    ${Array.from({length:offset},()=>"<div></div>").join("")}
+
+    ${Array.from({length},(_,i)=>{
+     const day=addDate(first,i);
+     const row=list.find(d=>d.date===day);
+
+     return `<button class="calendar-cell
+      ${row?.holiday?"off":row&&count(row.index)===6?"done":""}
+      ${day===state.selected?"selected":""}"
+      ${!row?"disabled":""}
+      onclick="selectDate('${day}','daily')">
+      ${i+1}
+      ${row?`<br><small>${row.holiday?"Off":"D"+(row.index+1)}</small>`:""}
+     </button>`;
+    }).join("")}
+   </div>
+
+   <p class="muted">Green: completed · Orange: holiday</p>
+  </section>`;
+}
+
+/* SETTINGS AND BACKUP */
+
+function settingsPage(){
+ return titleHTML("Settings")+`
+  <section class="card">
+   <h3>Preparation Information</h3>
+   <p>Start Date: 27 November 2026</p>
+   <p>Target Deadline: 30 January 2027</p>
+   <p>Total Study Days: 65</p>
+   <p>Target Score: 65+ Marks</p>
+   <p>Daily Study: 8 Hours</p>
+  </section>
+
+  <section class="card">
+   <h3>Data & Backup</h3>
+   <p class="muted">
+    Progress is saved separately in your browser.
+    Export a backup before clearing browser data.
+   </p>
+   <div class="actions">
+    <button class="btn" onclick="backup()">Export Backup</button>
+    <button class="btn light"
+     onclick="document.getElementById('importFile').click()">
+     Restore Backup
+    </button>
+   </div>
+  </section>
+
+  <section class="card">
+   <h3>Reset Tracker</h3>
+   <p class="muted">Delete all saved tasks, holidays, notes and mock scores.</p>
+   <button class="btn danger" onclick="resetTracker()">Reset All Progress</button>
+  </section>`;
+}
+
+function backup(){
+ const blob=new Blob(
+  [JSON.stringify(state,null,2)],
+  {type:"application/json"}
+ );
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="gate-2027-backup.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function restore(event){
+ try{
+  const file=event.target.files[0];
+  if(!file)return;
+
+  const data=JSON.parse(await file.text());
+
+  if(!data || !Array.isArray(data.holidays) ||
+   !data.done || typeof data.done!=="object"){
+   throw new Error("Invalid backup");
   }
 
+  if(!confirm("Replace current progress with backup?"))return;
+
+  state=cleanState(data);
+  save();
+  go("dashboard");
+
+ }catch(e){
+  alert("Invalid backup file.");
+ }finally{
+  event.target.value="";
+ }
 }
 
-/* SUBJECT PROGRESS */
-
-function renderSubjects() {
-
-  const subjects = [
-    ...syllabusSubjects(),
-    "Revision",
-    "Mock Tests"
-  ];
-
-  document.getElementById("subjects").innerHTML =
-    subjects.map(subject => {
-
-      const refs = subjectTasks(subject);
-
-      const total = refs.length;
-
-      const finished = refs.filter(
-        ({i, j}) => state.done[i + "-" + j]
-      ).length;
-
-      const p = total
-        ? Math.round(finished / total * 100)
-        : 0;
-
-      return `
-
-        <div class="subject">
-
-          <div class="subject-title">
-            <b>${subject}</b>
-            <span>${p}%</span>
-          </div>
-
-          ${progressBar(p)}
-
-          <small class="muted">
-            ${finished}/${total} tasks completed
-          </small>
-
-        </div>
-
-      `;
-
-    }).join("");
-
+function resetTracker(){
+ if(confirm("Permanently delete all your saved progress?")){
+  state=fresh();
+  save();
+  go("dashboard");
+ }
 }
 
-/* MOCK TEST PERFORMANCE */
+/* MAIN RENDER FUNCTION */
 
-function renderMocks() {
+function render(){
+ const oldScroll=document.querySelector(".days-list")?.scrollTop||0;
 
-  const rows = schedule().filter(
-    d => d.subject === "Mock Tests"
-  );
+ state.selected=current().date;
 
-  const scores = rows.map(
-    d => state.marks[d.index]
-  ).filter(
-    v => v !== undefined &&
-         v !== "" &&
-         Number(v) >= 0 &&
-         Number(v) <= 100
-  ).map(Number);
+ renderMenu();
 
-  const avg = scores.length
+ const views={
+  dashboard:dashboard,
+  daily:()=>titleHTML("Daily Plan")+dailyHTML(),
+  subjects:subjectsPage,
+  subjectDetail:subjectDetail,
+  mocks:mocksPage,
+  progress:progressPage,
+  notes:notesPage,
+  holidays:holidaysPage,
+  calendar:calendarPage,
+  settings:settingsPage
+ };
 
-    ? (
-        scores.reduce((a, b) => a + b, 0) /
-        scores.length
-      ).toFixed(1)
+ document.getElementById("app").innerHTML=
+  (views[page]||dashboard)();
 
-    : "—";
-
-  document.getElementById("mocks").innerHTML =
-
-    `<p><b>Average Score: ${avg}/100</b></p>` +
-
-    rows.map((d, j) => {
-
-      const value = state.marks[d.index];
-
-      return `
-
-        <div class="subject">
-
-          <div class="subject-title">
-
-            <b>Mock Test ${j + 1}</b>
-
-            <span>${formatDate(d.date)}</span>
-
-          </div>
-
-          <p>
-            ${value === undefined || value === ""
-              ? "Not attempted"
-              : Number(value) + "/100"
-            }
-          </p>
-
-          ${progressBar(Number(value) || 0)}
-
-        </div>
-
-      `;
-
-    }).join("");
-
+ const list=document.querySelector(".days-list");
+ if(list)list.scrollTop=oldScroll;
 }
 
-/* EXPORT BACKUP */
-
-function backup() {
-
-  const blob = new Blob(
-    [JSON.stringify(state, null, 2)],
-    {type: "application/json"}
-  );
-
-  const url = URL.createObjectURL(blob);
-
-  const a = document.createElement("a");
-
-  a.href = url;
-  a.download = "gate-tracker-backup.json";
-  a.click();
-
-  setTimeout(
-    () => URL.revokeObjectURL(url),
-    1000
-  );
-
-}
-
-/* RESTORE BACKUP */
-
-async function restore(event) {
-
-  try {
-
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    const data = JSON.parse(await file.text());
-
-    if (
-      !data ||
-      !Array.isArray(data.holidays) ||
-      !data.done ||
-      typeof data.done !== "object" ||
-      !data.holidays.every(
-        d => typeof d === "string" &&
-        /^\d{4}-\d{2}-\d{2}$/.test(d)
-      )
-    ) {
-
-      throw new Error("Invalid backup");
-
-    }
-
-    if (!confirm(
-      "Replace your current progress with this backup?"
-    )) return;
-
-    state = {...emptyState(), ...data};
-
-    state.holidays = [
-      ...new Set(state.holidays)
-    ].filter(d => d >= START);
-
-    save();
-    render();
-
-  } catch (e) {
-
-    alert("Invalid backup file.");
-
-  } finally {
-
-    event.target.value = "";
-
-  }
-
-}
-
-/* RESET */
-
-function resetTracker() {
-
-  if (confirm(
-    "Delete all progress, notes, holidays and marks?"
-  )) {
-
-    state = emptyState();
-
-    save();
-    render();
-
-  }
-
-}
-
-/* RENDER WEBSITE */
-
-function render() {
-
-  const list = schedule();
-
-  if (!list.some(d => d.date === state.selected)) {
-    state.selected = list[0].date;
-  }
-
-  renderStats();
-  renderSidebar();
-  renderDaily();
-  renderSubjects();
-  renderMocks();
-  renderSyllabusBubbles();
-
-}
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")toggleMenu(false);
+});
 
 render();
 
 </script>
-
 </body>
 </html>
