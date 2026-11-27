@@ -1,0 +1,787 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GATE CS 2027 Tracker</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --primary:#0f766e;
+ --bg:#f1f5f9;
+ --text:#172033;
+ --border:#e2e8f0;
+}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+}
+header{
+ background:#103d43;
+ color:white;
+ padding:24px;
+}
+header h1{margin:0 0 8px}
+header p{margin:0;color:#c4e5e2}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+ padding:16px;
+}
+.stat,.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:18px;
+}
+.stat small{color:#64748b}
+.stat h2{margin:10px 0 0}
+.layout{
+ display:flex;
+ gap:16px;
+ padding:0 16px 20px;
+ align-items:flex-start;
+}
+.sidebar{
+ width:180px;
+ flex-shrink:0;
+ background:white;
+ padding:10px;
+ border-radius:14px;
+ height:75vh;
+ overflow:auto;
+ position:sticky;
+ top:10px;
+}
+.day{
+ width:100%;
+ text-align:left;
+ padding:12px;
+ margin-bottom:6px;
+ background:#f1f5f9;
+ color:#334155;
+ border:0;
+ border-radius:8px;
+ cursor:pointer;
+}
+.day small{
+ display:block;
+ margin-top:5px;
+ font-size:11px;
+}
+.day.active{background:var(--primary);color:white}
+.day.complete:not(.active){background:#dcfce7;color:#166534}
+.day.holiday:not(.active){background:#ffedd5;color:#9a3412}
+main{flex:1;min-width:0}
+.card{margin-bottom:16px}
+h2,h3{margin-top:0}
+.progress{
+ background:#e2e8f0;
+ height:10px;
+ border-radius:20px;
+ overflow:hidden;
+ margin:12px 0;
+}
+.fill{
+ background:var(--primary);
+ height:100%;
+ transition:width .3s;
+}
+.task{
+ display:flex;
+ align-items:flex-start;
+ gap:12px;
+ padding:17px 0;
+ border-bottom:1px solid var(--border);
+ cursor:pointer;
+}
+.task input{
+ width:21px;
+ height:21px;
+ accent-color:var(--primary);
+ flex-shrink:0;
+}
+.task small{
+ display:block;
+ color:#64748b;
+ margin-bottom:6px;
+}
+.task.finished span{
+ text-decoration:line-through;
+ color:#64748b;
+}
+button{
+ font:inherit;
+ cursor:pointer;
+}
+.btn{
+ border:0;
+ border-radius:8px;
+ padding:12px 16px;
+ background:var(--primary);
+ color:white;
+ margin:4px 0;
+}
+.secondary{background:#475569}
+.orange{background:#c2410c}
+.danger{background:#b91c1c}
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-top:15px;
+}
+textarea,input[type=number]{
+ width:100%;
+ padding:12px;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ font:inherit;
+}
+textarea{resize:vertical}
+.warning{
+ background:#fff7ed;
+ color:#9a3412;
+ border:1px solid #fed7aa;
+ padding:14px;
+ border-radius:10px;
+ margin:0 16px 16px;
+}
+.subject{
+ padding:12px 0;
+ border-bottom:1px solid var(--border);
+}
+.subject-title{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ font-size:14px;
+}
+.muted{color:#64748b;font-size:13px}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#64748b;
+ font-size:13px;
+}
+@media(max-width:650px){
+ .stats{grid-template-columns:repeat(2,1fr);gap:8px;padding:10px}
+ .stat{padding:12px}
+ .stat h2{font-size:22px}
+ .layout{padding:0 8px;gap:8px}
+ .sidebar{width:83px;padding:5px}
+ .day{padding:9px 5px;font-size:12px}
+ .card{padding:12px}
+ .btn{font-size:12px;padding:10px}
+ header{padding:20px 15px}
+ header h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>GATE CS 2027</h1>
+ <p>65 Study Days · Target 65+ Marks</p>
+</header>
+
+<div class="stats">
+ <div class="stat">
+  <small>Overall Progress</small>
+  <h2 id="overall">0%</h2>
+ </div>
+ <div class="stat">
+  <small>Days Completed</small>
+  <h2 id="completed">0/65</h2>
+ </div>
+ <div class="stat">
+  <small>Holidays Taken</small>
+  <h2 id="holidayCount">0</h2>
+ </div>
+ <div class="stat">
+  <small>Remaining Study Days</small>
+  <h2 id="remaining">65</h2>
+ </div>
+</div>
+
+<div id="deadline" class="warning"></div>
+
+<div class="layout">
+ <aside class="sidebar" id="sidebar"></aside>
+ <main>
+  <div class="card" id="daily"></div>
+  <div class="card">
+   <h3>Subject-wise Progress</h3>
+   <div id="subjects"></div>
+  </div>
+  <div class="card">
+   <h3>Mock Test Performance</h3>
+   <div id="mocks"></div>
+  </div>
+  <div class="card">
+   <h3>Tracker Settings</h3>
+   <p class="muted">Your progress is saved automatically on this browser.</p>
+   <div class="actions">
+    <button class="btn" onclick="backup()">Export Backup</button>
+    <button class="btn secondary" onclick="document.getElementById('importFile').click()">Restore Backup</button>
+    <button class="btn danger" onclick="resetTracker()">Reset All</button>
+   </div>
+   <input type="file" id="importFile" accept=".json" hidden onchange="restore(event)">
+  </div>
+ </main>
+</div>
+
+<footer>GATE CS 2027 · Consistency over perfection</footer>
+
+<script>
+const START = "2026-11-27";
+const DEADLINE = "2027-01-30";
+const STORAGE = "gate_cs_2027_tracker_v1";
+
+const blocks = [
+ ["C Programming",[
+  "Data types, variables and operators",
+  "Conditions, loops and functions",
+  "Pointers, arrays and strings",
+  "Recursion, structures and C PYQs"
+ ]],
+ ["Data Structures",[
+  "Arrays and linked lists",
+  "Stacks and queues",
+  "Trees and binary search trees",
+  "Binary heaps and graphs",
+  "Data structures PYQs and test"
+ ]],
+ ["Algorithms",[
+  "Time and space complexity",
+  "Searching, sorting and hashing",
+  "Divide and conquer",
+  "Greedy and dynamic programming",
+  "Graph traversal, MST and shortest paths"
+ ]],
+ ["DBMS",[
+  "ER model and relational model",
+  "Keys and relational algebra",
+  "SQL and relational calculus",
+  "Functional dependencies and normalization",
+  "Transactions, file organization and indexing"
+ ]],
+ ["Operating Systems",[
+  "Processes, threads and system calls",
+  "CPU scheduling and IPC",
+  "Synchronization and semaphores",
+  "Deadlocks",
+  "Paging, virtual memory and file systems"
+ ]],
+ ["Computer Networks",[
+  "OSI, TCP/IP and switching",
+  "Framing, error detection, MAC and Ethernet",
+  "IP addressing and subnetting",
+  "Routing, ARP, DHCP, ICMP and NAT",
+  "TCP, UDP, DNS, HTTP, SMTP and FTP"
+ ]],
+ ["Digital Logic",[
+  "Number systems and computer arithmetic",
+  "Boolean algebra and K-maps",
+  "Combinational circuits",
+  "Sequential circuits and flip-flops"
+ ]],
+ ["Computer Architecture",[
+  "Machine instructions and addressing modes",
+  "ALU, datapath and control unit",
+  "Instruction pipelining and hazards",
+  "Cache and memory hierarchy",
+  "I/O, interrupts and DMA"
+ ]],
+ ["Theory of Computation",[
+  "DFA and NFA",
+  "Regular expressions and regular languages",
+  "Pumping lemma and context-free grammar",
+  "Pushdown automata",
+  "Turing machines and undecidability"
+ ]],
+ ["Compiler Design",[
+  "Lexical analysis",
+  "Top-down and bottom-up parsing",
+  "Syntax-directed translation and runtime environments",
+  "Intermediate code, optimization and data flow analysis"
+ ]],
+ ["Engineering Mathematics",[
+  "Discrete mathematics consolidation",
+  "Linear algebra and calculus consolidation",
+  "Probability and statistics sectional test"
+ ]],
+ ["Revision",[
+  "C programming and data structures",
+  "Algorithms and DBMS",
+  "Operating systems",
+  "Computer networks",
+  "Digital logic and computer architecture",
+  "TOC and compiler design",
+  "Mathematics and general aptitude"
+ ]],
+ ["Mock Tests",Array.from({length:8},(_,i)=>
+  "Full-length mock test "+(i+1)
+ )]
+];
+
+const maths = [
+ "Propositional logic",
+ "Predicate logic",
+ "Sets and relations",
+ "Functions",
+ "Partial orders and lattices",
+ "Monoids and groups",
+ "Graph connectivity",
+ "Graph matching and coloring",
+ "Combinatorics",
+ "Recurrence relations",
+ "Generating functions",
+ "Matrices",
+ "Determinants",
+ "Systems of linear equations",
+ "Eigenvalues and eigenvectors",
+ "LU decomposition",
+ "Limits",
+ "Continuity",
+ "Differentiation",
+ "Maxima and minima",
+ "Mean value theorem",
+ "Integration",
+ "Probability basics",
+ "Conditional probability",
+ "Bayes theorem",
+ "Random variables",
+ "Mean and variance",
+ "Binomial distribution",
+ "Poisson distribution",
+ "Normal distribution",
+ "Uniform distribution",
+ "Exponential distribution",
+ "Median, mode and standard deviation",
+ "Discrete mathematics PYQs",
+ "Graph theory PYQs",
+ "Combinatorics PYQs",
+ "Linear algebra PYQs",
+ "Calculus PYQs",
+ "Probability PYQs",
+ "Discrete mathematics test",
+ "Linear algebra test",
+ "Calculus test",
+ "Probability test",
+ "Mixed mathematics PYQs",
+ "Weak mathematics topics",
+ "Formula revision",
+ "Mixed mathematics test",
+ "Discrete mathematics revision",
+ "Linear algebra revision",
+ "Probability revision"
+];
+
+const aptitude = [
+ "Percentages",
+ "Ratio and proportion",
+ "Averages",
+ "Profit and loss",
+ "Time and work",
+ "Speed, time and distance",
+ "Numerical computation",
+ "Data interpretation",
+ "Permutations and combinations",
+ "Probability",
+ "English grammar",
+ "Vocabulary",
+ "Reading comprehension",
+ "Analogy",
+ "Logical reasoning",
+ "Spatial aptitude"
+];
+
+const plan = blocks.flatMap(([subject,topics])=>
+ topics.map(topic=>({subject,topic}))
+);
+
+const emptyState = ()=>({
+ done:{},
+ holidays:[],
+ notes:{},
+ marks:{},
+ selected:START
+});
+
+let state=emptyState();
+
+try{
+ const saved=JSON.parse(localStorage.getItem(STORAGE));
+ if(saved) state={...emptyState(),...saved};
+}catch(e){}
+
+function save(){
+ try{
+  localStorage.setItem(STORAGE,JSON.stringify(state));
+ }catch(e){
+  alert("Unable to save locally. Please export a backup.");
+ }
+}
+
+function addDate(date,n){
+ const d=new Date(date+"T00:00:00Z");
+ d.setUTCDate(d.getUTCDate()+n);
+ return d.toISOString().slice(0,10);
+}
+
+function formatDate(date){
+ return new Date(date+"T00:00:00Z").toLocaleDateString(
+  "en-GB",{day:"numeric",month:"short",timeZone:"UTC"}
+ );
+}
+
+function today(){
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function schedule(){
+ let result=[];
+ let date=START;
+ let index=0;
+
+ while(index<plan.length){
+  if(state.holidays.includes(date)){
+   result.push({date,holiday:true});
+  }else{
+   result.push({date,index,...plan[index]});
+   index++;
+  }
+  date=addDate(date,1);
+ }
+ return result;
+}
+
+function tasks(i){
+ if(i<50){
+  return [
+   ["9:30 AM – 11:30 AM",plan[i].topic],
+   ["11:45 AM – 1:15 PM","Examples and concept practice"],
+   ["2:30 PM – 4:00 PM","Solve 20–30 GATE PYQs"],
+   ["5:00 PM – 6:30 PM","Mathematics: "+maths[i]],
+   ["7:00 PM – 8:00 PM","Aptitude: "+aptitude[i%aptitude.length]],
+   ["9:00 PM – 9:30 PM","Revision and short notes"]
+  ];
+ }
+ return [
+  ["9:30 AM – 12:30 PM",plan[i].topic],
+  ["1:30 PM – 3:30 PM","PYQs and error analysis"],
+  ["4:00 PM – 5:00 PM","Practice weak topics"],
+  ["5:00 PM – 6:00 PM","Engineering mathematics"],
+  ["7:00 PM – 7:30 PM","General aptitude"],
+  ["9:00 PM – 9:30 PM","Formula revision"]
+ ];
+}
+
+function count(i){
+ return tasks(i).filter((_,j)=>state.done[i+"-"+j]).length;
+}
+
+function percent(i){
+ return Math.round(count(i)/tasks(i).length*100);
+}
+
+function progressBar(p){
+ return `<div class="progress">
+  <div class="fill" style="width:${p}%"></div>
+ </div>`;
+}
+
+function selectDate(date){
+ state.selected=date;
+ save();
+ render();
+}
+
+function toggleTask(i,j){
+ const key=i+"-"+j;
+ state.done[key]=!state.done[key];
+ save();
+ render();
+}
+
+function completeDay(i){
+ tasks(i).forEach((_,j)=>state.done[i+"-"+j]=true);
+ save();
+ render();
+}
+
+function takeHoliday(){
+ const row=schedule().find(d=>d.date===state.selected);
+ if(!row || row.holiday)return;
+
+ if(count(row.index)>0){
+  alert("This study day already has progress. Clear its tasks before marking it as a holiday.");
+  return;
+ }
+
+ if(!confirm("Take a holiday? This will shift the remaining schedule forward."))return;
+
+ state.holidays.push(row.date);
+ save();
+ render();
+}
+
+function removeHoliday(){
+ state.holidays=state.holidays.filter(d=>d!==state.selected);
+ save();
+ render();
+}
+
+function navigate(n){
+ const list=schedule();
+ const i=list.findIndex(d=>d.date===state.selected);
+ if(list[i+n])selectDate(list[i+n].date);
+}
+
+function resume(){
+ const row=schedule().find(d=>!d.holiday && percent(d.index)<100);
+ if(row)selectDate(row.date);
+ else alert("Congratulations! All study days are completed.");
+}
+
+function saveNote(i,value){
+ state.notes[i]=value;
+ save();
+}
+
+function saveMark(i,value){
+ if(value!=="" && (!Number.isFinite(Number(value)) || Number(value)<0 || Number(value)>100)){
+  alert("Enter marks between 0 and 100.");
+  render();
+  return;
+ }
+ state.marks[i]=value;
+ save();
+ renderMocks();
+}
+
+function renderStats(){
+ const completed=plan.filter((_,i)=>percent(i)===100).length;
+ const totalTasks=plan.reduce((s,_,i)=>s+tasks(i).length,0);
+ const doneTasks=plan.reduce((s,_,i)=>s+count(i),0);
+
+ document.getElementById("overall").textContent=
+ Math.round(doneTasks/totalTasks*100)+"%";
+
+ document.getElementById("completed").textContent=
+ completed+"/"+plan.length;
+
+ document.getElementById("holidayCount").textContent=
+ state.holidays.length;
+
+ document.getElementById("remaining").textContent=
+ plan.length-completed;
+
+ const list=schedule();
+ const end=list[list.length-1].date;
+ const late=Math.max(0,Math.round(
+  (new Date(end)-new Date(DEADLINE))/86400000
+ ));
+
+ document.getElementById("deadline").innerHTML=
+ `<b>Target deadline:</b> 30 January 2027<br>
+ <b>Expected completion:</b> ${formatDate(end)} 2027<br>
+ ${late>0
+ ?`⚠ Your schedule is ${late} day(s) beyond the target deadline.`
+ :"✓ Your schedule is within the target deadline."}`;
+}
+
+function renderSidebar(){
+ document.getElementById("sidebar").innerHTML=
+ schedule().map(d=>{
+  const active=d.date===state.selected?"active":"";
+  const complete=!d.holiday && percent(d.index)===100;
+  return `<button class="day ${active} ${d.holiday?"holiday":""} ${complete?"complete":""}"
+   onclick="selectDate('${d.date}')">
+   ${d.holiday?"🌴 Holiday":"Day "+(d.index+1)+(complete?" ✓":"")}
+   <small>${formatDate(d.date)}</small>
+  </button>`;
+ }).join("");
+}
+
+function renderDaily(){
+ const list=schedule();
+ let row=list.find(d=>d.date===state.selected);
+
+ if(!row){
+  row=list[0];
+  state.selected=row.date;
+ }
+
+ const el=document.getElementById("daily");
+
+ if(row.holiday){
+  el.innerHTML=`
+   <p class="muted">${formatDate(row.date)}</p>
+   <h2>🌴 Holiday</h2>
+   <p>Enjoy your rest day. Your study schedule has been shifted automatically.</p>
+   <button class="btn orange" onclick="removeHoliday()">Remove Holiday</button>
+   <div class="actions">
+    <button class="btn secondary" onclick="navigate(-1)">Previous</button>
+    <button class="btn" onclick="navigate(1)">Next</button>
+   </div>`;
+  return;
+ }
+
+ const i=row.index;
+
+ el.innerHTML=`
+  <p class="muted">DAY ${i+1} OF ${plan.length} · ${formatDate(row.date)}</p>
+  <h2>${row.subject}</h2>
+  <p>${row.topic}</p>
+  <b>Daily Progress: ${percent(i)}%</b>
+  ${progressBar(percent(i))}
+
+  ${tasks(i).map(([time,task],j)=>`
+   <label class="task ${state.done[i+"-"+j]?"finished":""}">
+    <input type="checkbox"
+     ${state.done[i+"-"+j]?"checked":""}
+     onchange="toggleTask(${i},${j})">
+    <div>
+     <small>${time}</small>
+     <span>${task}</span>
+    </div>
+   </label>
+  `).join("")}
+
+  ${row.subject==="Mock Tests"?`
+   <h3 style="margin-top:20px">Mock Test Marks</h3>
+   <input id="dailyMark" type="number" min="0" max="100"
+    step="0.01" placeholder="Marks out of 100"
+    onchange="saveMark(${i},this.value)">
+  `:""}
+
+  <h3 style="margin-top:20px">My Notes / Doubts</h3>
+  <textarea id="note" rows="3" placeholder="Write your notes..."
+   oninput="saveNote(${i},this.value)"></textarea>
+
+  <div class="actions">
+   <button class="btn" onclick="completeDay(${i})">✓ Complete Day</button>
+   <button class="btn orange" onclick="takeHoliday()">🌴 Take Holiday</button>
+  </div>
+  <div class="actions">
+   <button class="btn secondary" onclick="navigate(-1)">Previous</button>
+   <button class="btn secondary" onclick="navigate(1)">Next</button>
+   <button class="btn" onclick="resume()">Resume Study</button>
+  </div>`;
+
+ document.getElementById("note").value=state.notes[i]||"";
+ const mark=document.getElementById("dailyMark");
+ if(mark)mark.value=state.marks[i]??"";
+}
+
+function renderSubjects(){
+ document.getElementById("subjects").innerHTML=
+ blocks.map(([subject,topics])=>{
+  const ids=plan.map((d,i)=>d.subject===subject?i:-1)
+   .filter(i=>i>=0);
+
+  const total=ids.reduce((s,i)=>s+tasks(i).length,0);
+  const finished=ids.reduce((s,i)=>s+count(i),0);
+  const p=Math.round(finished/total*100);
+
+  return `<div class="subject">
+   <div class="subject-title">
+    <b>${subject}</b><span>${p}%</span>
+   </div>
+   ${progressBar(p)}
+   <small class="muted">${ids.filter(i=>percent(i)===100).length}/${topics.length} days completed</small>
+  </div>`;
+ }).join("");
+}
+
+function renderMocks(){
+ const rows=schedule().filter(d=>d.subject==="Mock Tests");
+ const scores=rows.map(d=>state.marks[d.index])
+  .filter(v=>v!==undefined && v!=="" && Number(v)>=0 && Number(v)<=100)
+  .map(Number);
+
+ const avg=scores.length
+ ?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)
+ :"—";
+
+ document.getElementById("mocks").innerHTML=
+ `<p><b>Average Score: ${avg}/100</b></p>`+
+ rows.map((d,j)=>`
+  <div class="subject">
+   <div class="subject-title">
+    <b>Mock Test ${j+1}</b>
+    <span>${formatDate(d.date)}</span>
+   </div>
+   <p>${state.marks[d.index]??"Not attempted"}</p>
+   ${progressBar(Number(state.marks[d.index])||0)}
+  </div>
+ `).join("");
+}
+
+function backup(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{
+  type:"application/json"
+ });
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="gate-tracker-backup.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function restore(event){
+ try{
+  const file=event.target.files[0];
+  if(!file)return;
+  const data=JSON.parse(await file.text());
+
+  if(!data || !Array.isArray(data.holidays) ||
+   !data.done || typeof data.done!=="object" ||
+   !data.holidays.every(d=>typeof d==="string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(d))){
+   throw new Error("Invalid backup");
+  }
+
+  if(!confirm("Replace your current progress with this backup?"))return;
+
+  state={...emptyState(),...data};
+  state.holidays=[...new Set(state.holidays)]
+   .filter(d=>d>=START);
+  save();
+  render();
+ }catch(e){
+  alert("Invalid backup file.");
+ }
+ event.target.value="";
+}
+
+function resetTracker(){
+ if(confirm("Delete all progress, notes, holidays and marks?")){
+  state=emptyState();
+  save();
+  render();
+ }
+}
+
+function render(){
+ renderStats();
+ renderSidebar();
+ renderDaily();
+ renderSubjects();
+ renderMocks();
+}
+
+render();
+</script>
+</body>
+</html>
+
+
